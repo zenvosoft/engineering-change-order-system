@@ -1,0 +1,9 @@
+{{define "content"}}
+<div class="page-head"><h1>Parts and drawings</h1><div class="actions"><a class="button ghost" href="{{.D.Export}}">Export CSV</a>{{if can $ "supervisor"}}<a class="button ghost" href="/items/import">Import</a><a class="button" href="/items/new">Add item</a>{{end}}</div></div>
+<form method="get" class="filters">{{input .D.F "q" "Number or title" "search"}}{{choose .D.F "kind" "Kind" .D.Kinds}}{{choose .D.F "state" "State" .D.States}}<button type="submit">Show</button></form>
+<div class="table-wrap"><table><thead><tr><th>Number</th><th>Title</th><th>Kind</th><th>State</th><th>Valid today</th><th>Coming</th><th>In work</th></tr></thead><tbody>
+{{range .D.Rows}}<tr><td><a href="/items/{{.Item.ID}}">{{.Item.Number}}</a></td><td>{{.Item.Title}}</td><td>{{.Item.KindText}}</td><td>{{template "itemstate" .}}</td><td>{{if .Current.ID}}<span class="rev">{{.Current.Label}}</span>{{else}}–{{end}}</td>
+<td>{{if .Next.ID}}<span class="rev">{{.Next.Label}}</span> from {{date .Next.EffectiveFrom}}{{else if and .Item.Ended (ne .State "Obsolete")}}obsolete from {{date .Item.ObsoleteFrom}}{{end}}</td><td>{{if .Open.ID}}<a href="/changes/{{.Open.ID}}">{{.Open.Number}}</a>{{end}}</td></tr>
+{{else}}<tr><td colspan="7" class="empty">No items found.</td></tr>{{end}}</tbody></table></div>
+{{pager .D.Pager}}
+{{end}}

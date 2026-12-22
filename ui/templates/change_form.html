@@ -1,0 +1,10 @@
+{{define "content"}}
+<div class="page-head"><h1>{{.Title}}</h1><a href="{{if .D.ID}}/changes/{{.D.ID}}{{else}}/changes{{end}}">Back</a></div>
+<form method="post" class="card">{{csrf $}}{{formerror .D.F}}
+<div class="form-grid">{{input .D.F "title" "Title" "text" "required" "maxlength=100"}}{{choose .D.F "reason" "Reason" .D.Reasons "required"}}</div>
+{{textarea .D.F "description" "Why is the change needed?" "required" "maxlength=4000"}}
+{{checkbox .D.F "urgent" "Urgent: production is stopped or bad parts leave the house"}}
+<fieldset><legend>Cost and saving</legend><div class="form-grid">{{input .D.F "one_off_cost" "One-off cost (tools, programs, tests)" "number" "min=0" "step=any"}}{{input .D.F "saving" "Saving per piece (minus = more expensive)" "number" "step=any"}}{{input .D.F "annual_qty" "Pieces per year" "number" "min=0"}}</div></fieldset>
+<fieldset><legend>Who must approve</legend><p>{{if .D.Required}}Always: {{join .D.Required ", "}}{{else}}No department is set up as always required.{{end}}</p>{{range .D.Boxes}}{{checkbox $.D.F .Name .Label}}{{end}}</fieldset>
+<button type="submit">Save</button></form>
+{{end}}

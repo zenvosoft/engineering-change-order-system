@@ -1,0 +1,11 @@
+{{define "content"}}
+<div class="page-head"><h1>{{.Title}}</h1><a href="{{if .D.ID}}/items/{{.D.ID}}{{else}}/items{{end}}">Back</a></div>
+<form method="post" {{if not .D.ID}}enctype="multipart/form-data" {{end}}class="card">{{csrf $}}{{formerror .D.F}}
+<div class="form-grid">{{if not .D.ID}}{{input .D.F "number" "Part or drawing number" "text" "required" "maxlength=50"}}{{end}}
+{{input .D.F "title" "Title" "text" "required" "maxlength=120"}}{{choose .D.F "kind" "Kind" .D.Kinds "required"}}{{input .D.F "unit" "Unit" "text" "required" "maxlength=10"}}{{input .D.F "unit_cost" "Cost per unit" "number" "min=0" "step=any"}}</div>
+{{checkbox .D.F "bought" "Bought, not made here"}}
+{{if .D.ID}}<p class="hint">These data are not under revision control. The number cannot be changed.</p>
+{{else}}<fieldset><legend>Already released before this system was used?</legend><div class="form-grid">{{input .D.F "rev" "Revision in force" "text" "maxlength=10"}}
+<div class="field"><label for="f-file">Drawing file</label><input id="f-file" name="file" type="file"></div></div><p class="hint">Leave both empty for a new design. It is then released by a change order.</p></fieldset>{{end}}
+<button type="submit">Save</button></form>
+{{end}}

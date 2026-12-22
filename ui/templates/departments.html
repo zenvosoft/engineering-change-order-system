@@ -1,0 +1,6 @@
+{{define "content"}}
+<div class="page-head"><h1>Departments</h1><a class="button" href="/departments/new">Add department</a></div>
+<div class="table-wrap"><table><thead><tr><th>Name</th><th>Reviews</th><th>May decide</th><th>In use</th></tr></thead><tbody>
+{{range .D}}<tr><td><a href="/departments/{{.ID}}/edit">{{.Name}}</a></td><td>{{if .Required}}Every change{{else}}When asked{{end}}</td><td>{{if .Members}}{{join .Members ", "}}{{else}}{{badge "bad" "nobody"}}{{end}}</td><td>{{if .Active}}{{badge "good" "Yes"}}{{else}}{{badge "muted" "No"}}{{end}}</td></tr>
+{{else}}<tr><td colspan="4" class="empty">No departments yet. Without one, no change can be approved.</td></tr>{{end}}</tbody></table></div>
+{{end}}

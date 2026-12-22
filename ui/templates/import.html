@@ -1,0 +1,7 @@
+{{define "content"}}
+<div class="page-head"><h1>Import items</h1><a href="/items">Back</a></div>
+<form method="post" class="card">{{csrf $}}{{formerror .D}}
+{{textarea .D "text" "One item in each line" "required" "spellcheck=false" "class=wide-text"}}
+<p class="hint">Columns: number, title, kind, revision in force, unit, cost per unit. Split them by tab, semicolon or comma, without a header line. The kind is part, bought, assembly or document. Leave the revision empty for items that are not released. Either all lines are added or none.</p>
+<button type="submit">Import</button></form>
+{{end}}

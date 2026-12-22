@@ -1,0 +1,6 @@
+{{define "content"}}
+<div class="page-head"><h1>New request</h1><a href="/requests">Back</a></div>
+<form method="post" class="card narrow left">{{csrf $}}{{formerror .D}}
+{{input .D "number" "Part or drawing number" "text" "required" "maxlength=50"}}{{textarea .D "problem" "What is wrong?" "required" "maxlength=500"}}{{textarea .D "proposal" "What would be better?" "maxlength=500"}}
+<button class="big" type="submit">Send</button></form>
+{{end}}

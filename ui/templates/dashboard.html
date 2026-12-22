@@ -1,0 +1,17 @@
+{{define "content"}}
+<div class="page-head"><h1>Overview</h1><div class="actions">{{if can $ "operator"}}<a class="button ghost" href="/requests/new">New request</a>{{end}}{{if can $ "supervisor"}}<a class="button" href="/changes/new">New change order</a>{{end}}</div></div>
+<div class="stats">
+<div class="stat{{if .D.Mine}} bad{{end}}"><strong>{{len .D.Mine}}</strong><span>Waiting for your decision</span></div>
+<div class="stat"><strong>{{len .D.InReview}}</strong><span><a href="/changes?status=review">In review</a></span></div>
+<div class="stat{{if .D.Approved}} warn{{end}}"><strong>{{len .D.Approved}}</strong><span>Approved, not released</span></div>
+<div class="stat"><strong>{{.D.Drafts}}</strong><span><a href="/changes?status=draft">Drafts</a></span></div>
+<div class="stat{{if .D.Requests}} warn{{end}}"><strong>{{.D.Requests}}</strong><span><a href="/requests?status=open">Requests without an answer</a></span></div>
+<div class="stat{{if .D.Late}} bad{{end}}"><strong>{{len .D.Late}} / {{.D.OpenTasks}}</strong><span><a href="/tasks">Tasks late / open</a></span></div></div>
+{{if .D.Mine}}<h2>Waiting for your decision</h2>{{template "changetable" .D.Mine}}{{end}}
+{{if .D.Late}}<h2>Late tasks</h2><div class="table-wrap"><table><thead><tr><th>Due</th><th>Task</th><th>Change order</th><th>Department</th></tr></thead><tbody>{{range .D.Late}}<tr class="late"><td>{{date .Due}}</td><td>{{.Text}}</td><td><a href="/changes/{{.Change.ID}}">{{.Change.Number}}</a></td><td>{{.Department}}</td></tr>{{end}}</tbody></table></div>{{end}}
+{{if .D.Approved}}<h2>Approved, not released</h2>{{template "changetable" .D.Approved}}{{end}}
+{{if .D.InReview}}<h2>In review</h2>{{template "changetable" .D.InReview}}{{end}}
+{{if .D.Coming}}<h2>Valid soon</h2>{{template "changetable" .D.Coming}}{{end}}
+{{if .D.Ready}}<h2>All tasks done, can be closed</h2>{{template "changetable" .D.Ready}}{{end}}
+{{if not (or .D.Mine .D.Late .D.Approved .D.InReview .D.Coming .D.Ready)}}<p class="card">Nothing is waiting. To start, an administrator adds the <strong>departments</strong> that review changes. Then add or import the <a href="/items">parts and drawings</a>.</p>{{end}}
+{{end}}

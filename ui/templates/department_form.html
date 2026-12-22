@@ -1,0 +1,7 @@
+{{define "content"}}
+<div class="page-head"><h1>{{.Title}}</h1><a href="/departments">Back</a></div>
+<form method="post" class="card narrow left">{{csrf $}}{{formerror .D.F}}{{input .D.F "name" "Name" "text" "required" "maxlength=60"}}
+{{checkbox .D.F "required" "Reviews every change"}}{{if .D.ID}}{{checkbox .D.F "active" "In use"}}{{end}}
+<fieldset><legend>May decide for this department</legend>{{range .D.Boxes}}{{checkbox $.D.F .Name .Label}}{{else}}<p class="hint">No user has the role Reviewer or higher. Add users first.</p>{{end}}<p class="hint">One decision is enough. Choose at least two people if one of them also writes changes.</p></fieldset>
+<button type="submit">Save</button></form>
+{{end}}

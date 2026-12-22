@@ -1,0 +1,11 @@
+{{define "content"}}
+{{$l := .D.L}}
+<div class="page-head"><h1>{{.Title}}</h1><a href="/changes/{{.D.Change.ID}}">Back</a></div>
+<p>{{$l.Item.Label}}: {{if eq $l.Action "revise"}}next revision after {{$l.FromRev}}{{else if eq $l.Action "release"}}first release{{else}}becomes obsolete, last revision {{$l.FromRev}}{{end}}</p>
+<form method="post" enctype="multipart/form-data" class="card">{{csrf $}}{{formerror .D.F}}
+{{textarea .D.F "what" "What changes, from what to what" "required" "maxlength=1000"}}
+{{if ne $l.Action "obsolete"}}<div class="form-grid">{{input .D.F "new_rev" "New revision" "text" "required" "maxlength=10"}}<div class="field"><label for="f-file">New drawing file</label><input id="f-file" name="file" type="file">{{if $l.BlobID}}<span class="hint">Stored: {{$l.FileName}} {{$l.ShortSHA}}. Choose a file only to replace it.</span>{{end}}</div></div>{{end}}
+{{if eq $l.Action "revise"}}{{checkbox .D.F "fits" "Interchangeable: old and new pieces have the same form, fit and function, so either can be used for the other"}}<p class="hint">If not, give the new design its own number: add it as a new item, release it in this change and make this one obsolete or keep it.</p>{{end}}
+{{if ne $l.Action "release"}}<fieldset><legend>Old pieces in stock and in process</legend><div class="form-grid">{{input .D.F "stock_qty" "Quantity" "number" "min=0" "step=any"}}{{choose .D.F "stock" "What happens to them" .D.Stocks}}{{input .D.F "rework_cost" "Rework cost per piece" "number" "min=0" "step=any"}}</div><p class="hint">Scrap costs quantity × {{num $l.Item.UnitCost}} (cost per {{$l.Item.Unit}}). Rework costs quantity × rework cost.</p></fieldset>{{end}}
+<button type="submit">Save</button></form>
+{{end}}

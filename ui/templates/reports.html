@@ -1,0 +1,12 @@
+{{define "content"}}
+{{$r := .D.R}}
+<div class="page-head"><h1>Reports</h1><button type="button" class="ghost" data-print>Print</button></div>
+<form method="get" class="filters">{{input .D.F "from" "From" "date"}}{{input .D.F "to" "To (included)" "date"}}<button type="submit">Show</button></form>{{formerror .D.F}}
+<div class="stats"><div class="stat"><strong>{{$r.Released}}</strong><span>Changes released, {{$r.Urgent}} urgent</span></div>
+<div class="stat"><strong>{{if $r.Released}}{{pct $r.FirstPassRate}}{{else}}–{{end}}</strong><span>Approved in the first round</span></div>
+<div class="stat"><strong>{{if $r.Released}}{{dur $r.Lead}}{{else}}–{{end}}</strong><span>Mean time from submission to release</span></div>
+<div class="stat"><strong>{{$r.Rejected}}</strong><span>Rejections</span></div><div class="stat"><strong>{{$r.Cancelled}}</strong><span>Changes cancelled</span></div>
+<div class="stat"><strong>{{num $r.Cost}}</strong><span>Cost of the released changes</span></div><div class="stat"><strong>{{num $r.Annual}}</strong><span>Planned saving per year</span></div></div>
+<p class="hint">Counted by release date. Approved in the first round = released changes with one submission ÷ released changes. Time runs from the first submission, so rejected rounds are included. Cost = one-off cost + scrap + rework, fixed at release.</p>
+<div class="grid two"><section class="card"><h2>Reasons</h2>{{bars .D.Reasons}}</section><section class="card"><h2>Mean time to a decision</h2>{{bars .D.Decide}}</section><section class="card"><h2>Items with most revisions</h2>{{bars .D.Items}}</section></div>
+{{end}}

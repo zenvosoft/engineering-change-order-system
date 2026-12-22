@@ -1,0 +1,5 @@
+{{define "content"}}
+<div class="page-head"><h1>Change orders</h1><div class="actions"><a class="button ghost" href="{{.D.Export}}">Export CSV</a>{{if can $ "supervisor"}}<a class="button" href="/changes/new">New change order</a>{{end}}</div></div>
+<form method="get" class="filters">{{input .D.F "q" "Number, title, item or person" "search"}}{{choose .D.F "status" "State" .D.States}}{{choose .D.F "reason" "Reason" .D.Reasons}}<button type="submit">Show</button></form>
+{{if .D.Rows}}{{template "changetable" .D.Rows}}{{else}}<p class="card empty">No change orders found.</p>{{end}}{{pager .D.Pager}}
+{{end}}

@@ -1,0 +1,11 @@
+{{define "changestatus"}}{{if eq .Status "released"}}{{badge "good" .StatusText}}{{else if eq .Status "closed"}}{{badge "muted" .StatusText}}{{else if eq .Status "cancelled"}}{{badge "muted" .StatusText}}{{else if eq .Status "draft"}}{{badge "info" .StatusText}}{{else}}{{badge "warn" .StatusText}}{{end}}{{if .Urgent}} {{badge "bad" "Urgent"}}{{end}}{{end}}
+
+{{define "itemstate"}}{{if eq .State "Released"}}{{badge "good" "Released"}}{{else if eq .State "Obsolete"}}{{badge "bad" "Obsolete"}}{{else}}{{badge "warn" "Not released"}}{{end}}{{end}}
+
+{{define "requeststate"}}{{if eq .Status "open"}}{{badge "warn" "Open"}}{{else if eq .Status "accepted"}}{{badge "good" "Accepted"}}{{else}}{{badge "muted" "Declined"}}{{end}}{{end}}
+
+{{define "changetable"}}<div class="table-wrap"><table><thead><tr><th>Change order</th><th>Title</th><th>Items</th><th>State</th><th>Waiting for</th></tr></thead><tbody>{{range .}}<tr><td><a href="/changes/{{.Change.ID}}">{{.Change.Number}}</a></td><td>{{.Change.Title}}</td><td>{{join .Items ", "}}</td><td>{{template "changestatus" .Change}}{{if .Late}} {{badge "bad" "Review late"}}{{end}}</td><td>{{if .Waiting}}{{join .Waiting ", "}}, since {{ago .Change.SubmitAt}}{{else if and .Tasks (eq .Change.Status "released")}}{{.Done}} of {{.Tasks}} tasks done, valid from {{date .Change.Effective}}{{else if eq .Change.Status "released"}}valid from {{date .Change.Effective}}{{end}}</td></tr>{{end}}</tbody></table></div>{{end}}
+
+{{define "used"}}{{range .}}<li class="l{{.Level}}">{{if gt .Level 1}}<span class="hint">level {{.Level}}</span> {{end}}<a href="/items/{{.Item.ID}}">{{.Item.Label}}</a>{{if .Rev}} <span class="rev">{{.Rev}}</span>{{end}}{{if eq .Level 1}}, {{num .Line.Qty}} each{{end}}</li>{{end}}{{end}}
+
+{{define "history"}}<h2>History</h2><div class="table-wrap"><table><thead><tr><th>When</th><th>Who</th><th>Action</th><th>Detail</th></tr></thead><tbody>{{range .}}<tr><td>{{datetime .CreatedAt}}</td><td>{{.Actor}}</td><td>{{.Action}}</td><td>{{.Detail}}</td></tr>{{else}}<tr><td colspan="4" class="empty">No history.</td></tr>{{end}}</tbody></table></div>{{end}}

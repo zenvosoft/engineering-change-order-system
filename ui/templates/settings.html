@@ -1,0 +1,9 @@
+{{define "content"}}
+<h1>Change rules</h1>
+<form method="post" class="card">{{csrf $}}{{formerror .D}}
+<div class="form-grid">{{input .D "first_rev" "First revision of a new item" "text" "required" "maxlength=10"}}{{input .D "review_days" "Days for a review before it is late" "number" "required" "min=1" "max=365"}}</div>
+{{checkbox .D "new_number" "An item that is not interchangeable needs a new number, not a new revision"}}
+{{checkbox .D "need_file" "Every new revision needs a drawing file"}}
+<p class="hint">Without the second rule, the drawing can stay in another system. Nobody can ever approve a change that they wrote, changed or submitted. That rule cannot be switched off.</p>
+<button type="submit">Save</button></form>
+{{end}}

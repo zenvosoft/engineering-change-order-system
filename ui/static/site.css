@@ -1,0 +1,38 @@
+/* Styles specific to change orders. */
+.title-block{display:flex;flex-wrap:wrap;max-width:860px;margin:0 auto 4rem;border:2px solid var(--text);background:#fff}
+.title-block span{flex:1 1 140px;padding:.8rem 1rem;border-right:1px solid var(--text);font-weight:600;text-align:center}
+.title-block span:last-child{border-right:0;background:var(--accent);color:#fff}
+.filters .field{margin:0}
+.rev{display:inline-block;min-width:1.9rem;text-align:center;border:2px solid var(--text);border-radius:4px;padding:0 .4rem;font-weight:700;background:#fff}
+.rev.old{border-color:var(--muted);color:var(--muted);text-decoration:line-through}
+.rev-card{display:flex;gap:1.25rem;align-items:center}
+.rev-big{font-size:3.6rem;line-height:1;font-weight:800;margin:0;border:4px solid var(--text);border-radius:8px;padding:.7rem 1.1rem;min-width:6rem;text-align:center}
+.rev-big.none{border-color:var(--bad);color:var(--bad)}
+.notice{border-left:8px solid #d97706;background:var(--warn-bg);padding:.9rem 1.1rem;border-radius:6px;margin:0 0 1rem}
+.notice ul{margin:0;padding-left:1.2rem}
+.pre{white-space:pre-line}
+.used,.prints{margin:0;padding:0;list-style:none}
+.used .l2{padding-left:1rem}
+.used .l3,.used .l4,.used .l5{padding-left:2rem}
+.prints li{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.25rem 0}
+.prints form{margin:0}
+.stamps{display:grid;gap:1rem;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));margin-bottom:1rem}
+.stamp{background:#fff;border:2px dashed #aab4be;border-radius:8px;padding:1rem}
+.stamp.approved{border:3px solid var(--good)}
+.stamp.rejected{border:3px solid var(--bad)}
+.stamp.approved strong{color:var(--good)}
+.stamp.rejected strong{color:var(--bad)}
+.stamp h3{margin:0 0 .4rem;font-size:1.05rem}
+.stamp p{margin:0 0 .6rem}
+.stamp form{display:grid;gap:.4rem;margin:0 0 .8rem}
+.release{border-left:6px solid var(--good)}
+tr.add td{background:var(--good-bg)}
+tr.del td{background:var(--bad-bg)}
+tr.late td:first-child{border-left:6px solid var(--bad)}
+tr.total td{font-weight:700}
+.wide-text{min-height:14rem;font-family:ui-monospace,Consolas,monospace!important}
+fieldset{border:1px solid var(--line);border-radius:8px;margin:0 0 1rem;padding:1rem}
+legend{font-weight:600;padding:0 .4rem}
+button:disabled{opacity:.45;cursor:not-allowed}
+@media print{.stamp{break-inside:avoid}}
+.page-head .inline input{width:auto}

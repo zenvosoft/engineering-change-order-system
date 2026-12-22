@@ -1,0 +1,27 @@
+{{define "content"}}
+{{$i := .D.Item}}
+<div class="page-head"><h1>{{$i.Label}} {{template "itemstate" .D}}</h1><div class="actions">{{if can $ "operator"}}<a class="button ghost" href="/requests/new?item={{$i.Number}}">Report a problem</a>{{end}}{{if can $ "supervisor"}}<a class="button ghost" href="/items/{{$i.ID}}/edit">Edit</a>{{end}}</div></div>
+<div class="grid two">
+<section class="card rev-card">{{if eq .D.State "Released"}}<p class="rev-big">{{.D.Current.Label}}</p><div><h2>Valid today</h2><p>Since {{date .D.Current.EffectiveFrom}}. {{.D.Current.Note}}</p>{{if .D.Current.BlobID}}<a class="button" href="/revisions/{{.D.Current.ID}}/file">Download drawing</a> <code>{{.D.Current.ShortSHA}}</code>{{else}}<p class="hint">No drawing file is stored.</p>{{end}}</div>
+{{else}}<p class="rev-big none">–</p><div><h2>Do not make or buy</h2><p>{{if .D.Item.Ended}}Obsolete since {{date $i.ObsoleteFrom}}, <a href="/changes/{{$i.ObsoleteBy}}">see the change order</a>.{{else}}No revision is in force.{{end}}</p></div>{{end}}</section>
+<section class="card"><dl class="facts"><dt>Kind</dt><dd>{{$i.KindText}}</dd><dt>Cost per {{$i.Unit}}</dt><dd>{{num $i.UnitCost}}</dd>
+{{if .D.Next.ID}}<dt>Coming</dt><dd><strong>Revision {{.D.Next.Label}} from {{date .D.Next.EffectiveFrom}}</strong></dd>{{end}}{{if and $i.Ended (ne .D.State "Obsolete")}}<dt>Coming</dt><dd><strong>Obsolete from {{date $i.ObsoleteFrom}}</strong></dd>{{end}}
+<dt>In work</dt><dd>{{if .D.Open.ID}}<a href="/changes/{{.D.Open.ID}}">{{.D.Open.Number}} {{.D.Open.Title}}</a>, {{.D.Open.StatusText}}{{else}}no open change order{{end}}</dd></dl></section></div>
+
+<h2>Revisions</h2><div class="table-wrap"><table><thead><tr><th>Revision</th><th>State</th><th>Valid from</th><th>What changed</th><th>Change order</th><th>Released by</th><th>File</th></tr></thead><tbody>
+{{range .D.Revisions}}<tr><td><span class="rev">{{.Label}}</span></td><td>{{if eq .State "in force"}}{{badge "good" "In force"}}{{else if eq .State "later"}}{{badge "info" "Later"}}{{else}}{{badge "muted" "Replaced"}}{{end}}</td><td>{{date .EffectiveFrom}}</td><td>{{.Note}}</td><td>{{if .Change.ID}}<a href="/changes/{{.Change.ID}}">{{.Change.Number}}</a>{{else}}–{{end}}</td><td>{{.By}}</td><td>{{if .BlobID}}<a href="/revisions/{{.ID}}/file">{{.FileName}}</a> <code>{{.ShortSHA}}</code>{{end}}</td></tr>
+{{else}}<tr><td colspan="7" class="empty">Never released. Put it into a change order as first release.</td></tr>{{end}}</tbody></table></div>
+
+{{if eq $i.Kind "assembly"}}<div class="page-head"><h2>Parts list on {{date .D.At}}{{if .D.Shown.ID}}, revision {{.D.Shown.Label}}{{end}}</h2><div class="actions"><form method="get" class="inline"><input type="date" name="at" value="{{.D.F.Get "at"}}" aria-label="Day"><button class="ghost" type="submit">Show this day</button></form><a class="button ghost" href="/items/{{$i.ID}}/parts.csv?at={{.D.F.Get "at"}}">Export CSV</a></div></div>
+<div class="table-wrap"><table><thead><tr><th>Position</th><th>Number</th><th>Title</th><th>Revision</th><th class="num">Quantity</th><th class="num">Cost</th><th></th></tr></thead><tbody>
+{{range .D.Parts}}<tr><td>{{.Line.Position}}</td><td><a href="/items/{{.Item.ID}}">{{.Item.Number}}</a></td><td>{{.Item.Title}}</td><td><span class="rev">{{.Rev}}</span></td><td class="num">{{num .Line.Qty}} {{.Item.Unit}}</td><td class="num">{{num .Cost}}</td><td>{{if and $.D.Baseline (can $ "supervisor")}}<form method="post" action="/parts/{{.Line.ID}}/remove">{{csrf $}}<button class="ghost" type="submit">Remove</button></form>{{else if .Line.To.IsZero}}{{else}}until {{date .Line.To}}{{end}}</td></tr>
+{{else}}<tr><td colspan="7" class="empty">The parts list is empty on this day.</td></tr>{{end}}
+{{if .D.Parts}}<tr class="total"><td colspan="5">Sum of quantity × cost per unit, first level</td><td class="num">{{num .D.PartsCost}}</td><td></td></tr>{{end}}</tbody></table></div>
+{{if and .D.Baseline (can $ "supervisor")}}<form method="post" action="/items/{{$i.ID}}/parts" class="card inline">{{csrf $}}{{input .D.F "child" "Part number" "text" "required" "maxlength=50"}}{{input .D.F "qty" "Quantity" "number" "required" "min=0" "step=any"}}{{input .D.F "position" "Position" "text" "maxlength=10"}}<button type="submit">Add line</button><p class="hint">Enter the parts list as it is today. After the first change order it can only be changed by change orders.</p></form>{{end}}{{end}}
+
+<div class="grid two"><section class="card"><h2>Used in</h2>{{if .D.Used}}<ul class="used">{{template "used" .D.Used}}</ul>{{else}}<p class="empty">Not used in any assembly.</p>{{end}}</section>
+<section class="card"><h2>Controlled prints</h2><ul class="prints">{{range .D.Places}}<li>{{.Name}}{{if can $ "operator"}}<form method="post" action="/places/{{.ID}}/remove">{{csrf $}}<button class="ghost" type="submit">Remove</button></form>{{end}}</li>{{else}}<li class="hint">No print is recorded.</li>{{end}}</ul>
+{{if can $ "operator"}}<form method="post" action="/items/{{$i.ID}}/places" class="inline">{{csrf $}}{{input .D.F "name" "Place, e.g. Cell 4, folder 2" "text" "required" "maxlength=80"}}<button type="submit">Add</button></form>{{end}}<p class="hint">A release creates a task for each print.</p></section></div>
+{{if .D.Requests}}<h2>Requests</h2><div class="table-wrap"><table><tbody>{{range .D.Requests}}<tr><td><a href="/requests/{{.ID}}">{{date .CreatedAt}}</a></td><td>{{.Problem}}</td><td>{{.By}}</td><td>{{template "requeststate" .}}</td></tr>{{end}}</tbody></table></div>{{end}}
+{{template "history" .D.History}}
+{{end}}

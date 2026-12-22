@@ -1,0 +1,9 @@
+{{define "content"}}
+{{$r := .D.R}}
+<div class="page-head"><h1>{{.Title}} {{template "requeststate" $r}}</h1><a href="/requests">Back</a></div>
+<section class="card"><dl class="facts"><dt>Item</dt><dd><a href="/items/{{$r.Item.ID}}">{{$r.Item.Label}}</a></dd><dt>Problem</dt><dd class="pre">{{$r.Problem}}</dd>{{if $r.Proposal}}<dt>Proposal</dt><dd class="pre">{{$r.Proposal}}</dd>{{end}}<dt>By</dt><dd>{{$r.By}}, {{datetime $r.CreatedAt}}</dd>
+{{if $r.AnsweredBy}}<dt>Answer</dt><dd>{{if $r.Change.ID}}Accepted into <a href="/changes/{{$r.Change.ID}}">{{$r.Change.Number}}</a>, {{$r.Change.StatusText}}{{else}}{{$r.Answer}}{{end}} ({{$r.AnsweredBy}}, {{datetime $r.AnsweredAt}})</dd>{{end}}</dl></section>
+{{if and (eq $r.Status "open") (can $ "supervisor")}}<div class="grid two">
+<form method="post" action="/requests/{{$r.ID}}/accept" class="card"><h2>Accept</h2>{{csrf $}}{{choose .D.F "change_id" "Into an open change order (empty = new one)" .D.Open}}<button type="submit">Accept</button></form>
+<form method="post" action="/requests/{{$r.ID}}/decline" class="card"><h2>Decline</h2>{{csrf $}}{{input .D.F "answer" "Reason" "text" "required" "maxlength=500"}}<button class="danger" type="submit">Decline</button></form></div>{{end}}
+{{end}}
